@@ -1,0 +1,13 @@
+id,question,answer
+hours,"Jam buka toko, hari operasional, jam tutup","ByteKomputer buka Senin–Sabtu pukul 10.00–19.00 WIB. Minggu dan hari libur nasional tutup."
+location,"Lokasi toko, alamat, ambil pesanan di toko","Lokasi demo ByteKomputer: Jl. Komputer No. 10, Bandung (alamat fiktif). Pengambilan di toko tersedia selama jam buka."
+nv3_price,"Harga SSD Kingston NV3 1TB, NVMe Kingston NV3 satu terabyte harganya berapa","Harga contoh SSD Kingston NV3 1TB adalah Rp899.000."
+nv3_stock,"Stok SSD Kingston NV3 1TB, tersedia ready SSD Kingston NV3 1TB","Stok contoh SSD Kingston NV3 1TB tersedia. Hubungi operator untuk memastikan stok sebelum datang."
+ram_price,"Harga RAM Kingston Fury Beast DDR4 16GB 3200 MHz","Harga contoh Kingston Fury Beast DDR4 16GB 3200 MHz adalah Rp589.000."
+ram_compat,"Apakah RAM DDR4 bisa dipasang di slot DDR5, kompatibilitas DDR4 dan DDR5","Tidak. Modul DDR4 tidak bisa dipasang di slot DDR5. Cocokkan jenis RAM dengan spesifikasi motherboard atau laptop."
+payment,"Metode pembayaran, bisa QRIS, transfer atau tunai","Pembayaran demo tersedia via QRIS, transfer bank, dan tunai di toko."
+shipping,"Pengiriman ke luar kota, ongkir, pickup, jasa ekspedisi","Pengiriman tersedia via kurir reguler ke seluruh Indonesia. Ongkos kirim dihitung berdasarkan tujuan dan berat paket. Pengambilan di toko gratis."
+warranty,"Garansi barang, bagaimana klaim garansi, prosedur RMA","Garansi mengikuti ketentuan distributor masing-masing produk. Untuk klaim bawalah nota dan unit beserta nomor serinya; operator akan mengecek kelayakannya."
+returns,"Retur produk rusak, barang DOA, pengembalian","Laporkan produk rusak saat diterima kepada operator maksimal 2 × 24 jam dengan nomor pesanan dan bukti kondisi paket."
+assembly,"Jasa rakit PC, biaya perakitan komputer","Jasa rakit standar gratis jika seluruh komponen dibeli di ByteKomputer. Penawaran untuk komponen dari luar toko dikonfirmasi oleh operator."
+greeting,"Halo, hai, selamat pagi, selamat siang","Halo, saya asisten AI ByteKomputer. Silakan tanyakan harga, stok, kompatibilitas, atau kebijakan toko."
