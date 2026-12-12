@@ -1,6 +1,6 @@
-# ByteKomputer: WhatsApp AI customer-service demo
+# ByteKomputer: WhatsApp, Telegram, and web AI customer-service demo
 
-This local demo records chats in Chatwoot Community Edition and replies to direct WhatsApp messages via [WAHA Core](https://waha.devlike.pro/). A Go bridge stores webhook jobs and conversation mappings in PostgreSQL. **Inference runs only at your cloud AI provider.** Docker Compose does not run an AI model or CMS.
+This local demo records WhatsApp and Telegram chats in separate Chatwoot Community Edition inboxes. It uses [WAHA Core](https://waha.devlike.pro/) for WhatsApp and Telegram Bot API long polling for Telegram. The small Vite + React + TypeScript storefront offers a browser-only AI chat and direct links to human operators. A Go bridge stores channel jobs and conversation mappings in PostgreSQL. **Inference runs only at your cloud AI provider.** Docker Compose does not run an AI model or CMS.
 
 The cloud model selects a FAQ ID. The bridge sends the corresponding answer verbatim from [`data/knowledge.csv`](data/knowledge.csv), not text invented by the model. If the ID is unknown or the provider fails, the bridge opens the conversation for a human and sends a handoff message. Prices, stock, address, and policies in the CSV are fictional.
 
@@ -98,6 +98,36 @@ From a **different** WhatsApp number, send:
 In Chatwoot, select **All Conversations → All**, then filter **Pending** for bot chats or **Open** for handoffs. Reply from Chatwoot in the Open conversation to send a message as a human. Private notes stay in Chatwoot. Move a Pending conversation to Open to take it over; set it back to Pending to resume AI replies. AI replies are posted as the Chatwoot user who supplied the integration token. The bridge handles one direct text message at a time; it does not read media or infer context from earlier messages.
 
 **WAHA is an unofficial WhatsApp Web integration**, not the Meta WhatsApp Business Platform. Use a disposable demo number with consent, not a production or personal account. Behavior may change when WhatsApp changes its protocol, and WhatsApp may restrict accounts using unofficial clients.
+
+## Add Telegram as a CS channel
+
+1. Create a dedicated test bot with [@BotFather](https://t.me/BotFather). Put its token into `TELEGRAM_BOT_TOKEN` in `.env`. Do not share it. The bridge polls Telegram outbound from Colima, so no public webhook or tunnel is needed.
+2. Create **a second** Chatwoot API inbox. Repeat the inbox command in step 2 with the name `Telegram ByteKomputer` and the callback `http://bridge:8080/webhooks/chatwoot/telegram`. Use type `api`, not Chatwoot's native Telegram channel. Put the returned ID and secret in `TELEGRAM_CHATWOOT_INBOX_ID` and `TELEGRAM_CHATWOOT_WEBHOOK_SECRET`.
+3. Grant agents access to the new inbox and apply `docker compose up -d --build bridge`. Open the bot's private chat and try `/start`, then send a product question and an unsupported question. The latter should move the conversation to Open. A public Chatwoot operator reply returns to the same Telegram chat; private notes do not.
+
+Use a fresh bot with no existing webhook or other polling process. An existing webhook must be removed intentionally before polling can work; the bridge does not delete it. Group messages, media, and messages from bots are ignored. If Telegram is not needed, leave all three Telegram channel settings blank. To run Telegram without WhatsApp, leave `CHATWOOT_INBOX_ID` and `CHATWOOT_WEBHOOK_SECRET` blank; continue to set `CHATWOOT_ACCOUNT_ID` and `CHATWOOT_API_TOKEN`.
+
+## Try the web chat widget
+
+Set `CS_WHATSAPP_NUMBER` (international digits, e.g. `62…`, no spaces) and `CS_TELEGRAM_USERNAME` (public username, optionally with `@`) to the **human** contacts who should receive escalations. Use accounts that reach a real operator, not the AI bot destinations. Keep a field empty to hide that channel's link. No placeholder destination is provided.
+
+```sh
+docker compose up -d --build bridge
+```
+
+Open [http://127.0.0.1:8080/](http://127.0.0.1:8080/) (or your `BRIDGE_PORT`) and click **Chat dengan CS**. Pick **Harga SSD Kingston** for a CSV answer, then ask `Berapa kurs USD hari ini?`. On handoff or AI provider failure, the widget offers the configured operator links. Clicking a link opens the relevant chat without sending or copying the transcript. The widget does not create Chatwoot tickets; its transcript is kept in the opened page only.
+
+For a web-only demo, set the AI and operator fields, leave both inboxes blank, and start `bridge` as above. No Telegram or WhatsApp pairing is required. The widget API is intended for localhost, not anonymous public deployment. Do not expose it without authentication and rate limiting.
+
+For frontend development with the bridge running:
+
+```sh
+cd web
+bun install --frozen-lockfile
+bun --bun run dev
+```
+
+Open `http://127.0.0.1:5173/`. Set `WIDGET_PROXY_TARGET=http://127.0.0.1:<BRIDGE_PORT>` when using a non-default bridge port. The Vite production bundle is built into the Go image; no separate frontend service is needed.
 
 ## Demo without a phone
 

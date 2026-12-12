@@ -3,3 +3,5 @@
 !.env.example
 /demo-ai-cs
 /.omo/
+/web/node_modules/
+/web/dist/

@@ -4,3 +4,11 @@
 !go.sum
 !*.go
 *_test.go
+!web/
+!web/package.json
+!web/bun.lock
+!web/index.html
+!web/tsconfig.json
+!web/vite.config.ts
+!web/src/
+!web/src/**

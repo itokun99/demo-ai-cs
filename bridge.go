@@ -14,8 +14,12 @@ import (
 type bridge struct {
 	store    store
 	chatwoot chatwoot
-	waha     waha
+	channel  textSender
 	ai       classifier
+}
+
+type textSender interface {
+	send(ctx context.Context, chatID, text string) error
 }
 
 func (b bridge) work(ctx context.Context, conn *pgxpool.Conn) error {
@@ -62,7 +66,7 @@ func (b bridge) process(ctx context.Context, j job) error {
 		if err != nil || id == "" {
 			return err
 		}
-		return b.waha.send(ctx, id, j.content)
+		return b.channel.send(ctx, id, j.content)
 	default:
 		return fmt.Errorf("invalid job direction %q", j.direction)
 	}

@@ -15,3 +15,17 @@ The demo was verified on Colima `aarch64` with real Chatwoot CE, Sidekiq, Redis,
 `go test -race -shuffle=on -count=1 -v ./...`, `go vet ./...`, `golangci-lint run ./...` (0 issues), `sh -n scripts/replay.sh`, and `DOCKER_BUILDKIT=0 docker compose build bridge` exited `0`. The synthetic project, database volumes, network, temporary bridge image, browser, fixture server, and bound test ports were removed. Downloaded shared base images were retained as cache.
 
 What remains for a live demo: set credentials and model for an actual OpenAI-compatible provider, run the replay to confirm that model's classification, and pair a WhatsApp test phone to verify handset delivery. The tests do not establish the behavior of a specific cloud model or a live WhatsApp account.
+
+## Telegram and web widget
+
+The extension was exercised in a separate Colima project with the production Vite bundle served by the Go image, live Chatwoot and PostgreSQL, and contract fixtures for Telegram, WAHA outbound, and the cloud provider. No test contacted a real operator.
+
+| Surface | Observed result |
+| --- | --- |
+| Telegram Bot API polling | The bridge took a duplicated direct update once, ignored group and bot updates, and sent the CSV price to the original Telegram chat ID. Queue tests confirmed that a failed durable enqueue does not advance past the failed update. |
+| Telegram handoff | The unsupported question opened the Telegram conversation. A follow-up did not call the model; a public operator reply went back to Telegram and a private note stayed in Chatwoot. |
+| WhatsApp regression | The signed WAHA event still generated a price reply with the original `@lid`, using a different Chatwoot inbox from Telegram. |
+| Widget | The browser showed the CSV answer without handoff buttons. Unsupported questions and a provider `503` exposed the configured human destinations. With destinations unset, the widget reported that no contacts were configured and showed no links. |
+| Build and display | `go test -race -shuffle=on -count=1 ./...`, `go vet ./...`, `golangci-lint run ./...`, `bun --bun run build`, and the ARM64 image build exited `0`. The Vite development proxy returned `200`. Browser captures covered 1440px and 390px in light and dark, plus 320px reflow. Escape restored launcher focus; measured targets were at least 44px high. |
+
+Local, ignored evidence is under `.omo/evidence/telegram-widget/`. The bundled automated render detector failed in its instrumentation; layout, focus and contrast were checked in the browser independently. Live Telegram delivery, the actual cloud model, and real human destinations still require the operator's credentials and accounts.

@@ -4,6 +4,7 @@ import (
 	"bytes"
 	"context"
 	"encoding/json"
+	"errors"
 	"fmt"
 	"io"
 	"net/http"
@@ -44,9 +45,15 @@ func (e endpoint) request(ctx context.Context, method, path string, input, outpu
 		req.Header.Set("Content-Type", "application/json")
 	}
 	req.Header.Set("Accept", "application/json")
-	req.Header.Set(e.header, e.token)
+	if e.header != "" {
+		req.Header.Set(e.header, e.token)
+	}
 	res, err := e.client.Do(req)
 	if err != nil {
+		var transportErr *url.Error
+		if errors.As(err, &transportErr) {
+			err = transportErr.Err
+		}
 		return fmt.Errorf("%s %s: %w", method, path, err)
 	}
 	defer func() {
@@ -67,7 +74,8 @@ func (e endpoint) request(ctx context.Context, method, path string, input, outpu
 
 type chatwoot struct {
 	endpoint
-	inboxID int64
+	inboxID     int64
+	channelName string
 }
 
 type conversation struct {
@@ -90,7 +98,7 @@ func (c chatwoot) createConversation(ctx context.Context, chatID string) (int64,
 		} `json:"payload"`
 	}
 	err := c.request(ctx, http.MethodPost, "/contacts", map[string]any{
-		"inbox_id": c.inboxID, "source_id": chatID, "name": "WhatsApp " + chatID,
+		"inbox_id": c.inboxID, "source_id": chatID, "name": c.channelName + " " + chatID,
 	}, &contact)
 	if err != nil {
 		return 0, err
